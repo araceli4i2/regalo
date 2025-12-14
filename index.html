@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<style>
+:root{--accent:#ff7aa2}
+html,body{
+  margin:0;height:100%;
+  font-family:system-ui;
+  background:linear-gradient(180deg,#0b022a,#1a1238);
+  color:white;overflow:hidden;
+}
+.hidden{display:none!important}
+.view{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+
+/* CONFETI */
+#confetti{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* MUSIC */
+.music-control{position:fixed;top:15px;left:15px;z-index:10}
+.music-control button{
+  background:var(--accent);
+  border:none;border-radius:999px;
+  padding:10px 14px;
+  color:white;font-weight:bold;
+}
+
+/* TITLES */
+.title{font-size:48px;font-weight:800;text-align:center}
+.subtitle{opacity:.9;margin:30px 0 50px;font-size:20px;margin-bottom:100px;text-align:center}
+
+/* CAKE */
+.cake{width:260px;height:160px;background:linear-gradient(#ffd8a8,#ffb86b);
+border-radius:14px 14px 28px 28px;position:relative;margin:auto}
+.frosting{position:absolute;top:-26px;left:0;right:0;height:60px;background:#fff0d8;border-radius:50%}
+.candles{position:absolute;top:-60px;left:50%;transform:translateX(-50%);
+display:flex;gap:20px}
+.candle{width:12px;height:34px;background:white;border-radius:3px;position:relative}
+.flame{position:absolute;top:-22px;left:50%;transform:translateX(-50%)}
+.smoke,.smoke *{pointer-events:none}
+.smoke{position:absolute;top:-22px;left:50%;transform:translateX(-50%)}
+.smoke .p{width:10px;height:10px;background:rgba(255,255,255,.8);
+border-radius:50%;position:absolute}
+
+/* BUTTONS */
+.controls{display:flex;gap:12px;justify-content:center;margin-top:20px}
+button{background:var(--accent);border:none;padding:12px 18px;border-radius:12px;color:white;font-weight:bold}
+button.secondary{background:transparent;border:1px solid rgba(255,255,255,.3)}
+
+/* MESSAGE */
+.message-card{margin-top:20px;background:rgba(255,255,255,.08);
+padding:16px;border-radius:12px;text-align:center;line-height:1.4;font-size:16px}
+
+/* PIÑATA */
+.pinata-wrapper{padding-top:50px}
+.rope{width:4px;height:60px;background:#ccc;margin:auto}
+.pinata{width:260px;margin:auto;cursor:pointer;transform-origin:top center}
+.pinata img{width:100%}
+
+/* GIFTS */
+.gifts{display:flex;gap:14px;justify-content:center;margin-top:20px;z-index:5}
+.gift{
+  width:60px;height:60px;
+  background:white;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;cursor:pointer;
+  opacity:0;transform:translateY(-150px)
+}
+
+/* MODALS */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);
+display:flex;align-items:center;justify-content:center;z-index:20}
+.modal-content{
+  background:#1a1238;padding:26px;border-radius:16px;
+  max-width:420px;text-align:center;
+  animation:pop .5s ease
+}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-content img{width:200px;margin-bottom:16px}
+.cine-text{font-size:22px;line-height:1.6;opacity:0;
+animation:fadeUp 4s forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}
+to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+
+<body>
+
+<canvas id="confetti"></canvas>
+
+<div class="music-control">
+  <button id="toggleMusic">⏸️ Pausar música</button>
+</div>
+<audio id="bgMusic" loop muted>
+  <source src="aud/felicumple.m4a" type="audio/mp4">
+</audio>
+
+<!-- MAIN -->
+<div id="main" class="view">
+<div>
+  <div class="title">¡Feliz cumpleaños Rabanito!</div>
+  <div class="subtitle">Apaga tus velas ewe</div>
+
+  <div class="cake">
+    <div class="frosting"></div>
+    <div class="candles">
+      <div class="candle"><div class="flame">🔥</div><div class="smoke"></div></div>
+      <div class="candle"><div class="flame">🔥</div><div class="smoke"></div></div>
+      <div class="candle"><div class="flame">🔥</div><div class="smoke"></div></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="blowBtn">Apagar velas</button>
+    <button id="openGame" class="secondary">¡Abrir regalos!</button>
+  </div>
+
+  <div id="message" class="message-card hidden ">
+    Feliz cumpleee Rabanito! Gracias por ser ese amigo incondicional que siempre está, espero Que este nuevo año de vida tenga muchos momentos llenos de alegria,<br/> espero que disfrutes este año, y espero que podeamos conpartir mas momentos de alegria, y de crecimiento personal, recuerda que te siempre te apoyare,<br/> asi que no te atrevas a rendirte nunca!! , se te quiere rabanito, disfruta este gran dia uwu
+
+  </div>
+</div>
+</div>
+
+<!-- GAME -->
+<div id="game" class="view hidden">
+<div style="text-align:center">
+  <div class="title">Rompe la piñata</div>
+
+  <div class="pinata-wrapper">
+    <div class="rope"></div>
+    <div id="pinata" class="pinata">
+      <img src="img/piñata.png">
+    </div>
+  </div>
+
+  <div id="gifts" class="gifts"></div>
+  <button id="back" class="secondary">Volver</button>
+</div>
+</div>
+
+<!-- MODALS -->
+<div id="dinoModal" class="modal hidden">
+  <div class="modal-content">
+    <h2>🦖 Carta Dino Sopresa!! :D </h2>
+    <img src="img/dino.avif">
+<p> Una carta Dino sorpresa para un gran Dino Amigo, solo quiero decirte gracias por estar en mi vida, eres alguien especial para mi , asique no puedes decir que no tienes amigos, porque yo estare aqui, no quiero nada a cambio solo poder vivir mas experiencias contigo, dicen que los dinosaurios podian vivir hasta los 100 años, asi que mi dino amigo disfrutemos, lloremos, y sobre todo vivamos ewe </p>
+    <button onclick="dinoModal.classList.add('hidden')">Cerrar</button>
+  </div>
+</div>
+
+<div id="cineModal" class="modal hidden">
+  <div class="modal-content">
+    <div class="cine-text">
+“La amistad no se trata de a quién conoces más tiempo,<br/>se trata de quién llegó y nunca te dejó.”    </div>
+    <button onclick="cineModal.classList.add('hidden')">Cerrar</button>
+  </div>
+</div>
+
+<div id="randomModal" class="modal hidden">
+  <div class="modal-content" id="randomContent"></div>
+</div>
+
+<script>
+/* CONFETI */
+const c=document.getElementById("confetti"),ctx=c.getContext("2d");
+let W=c.width=innerWidth,H=c.height=innerHeight;
+window.onresize=()=>{W=c.width=innerWidth;H=c.height=innerHeight}
+const conf=[...Array(120)].map(()=>({
+  x:Math.random()*W,y:Math.random()*H,
+  vx:(Math.random()-.5),vy:Math.random()*1.5+.5,
+  s:Math.random()*8+6,
+  c:["#ffd166","#ff6b6b","#9be7ff","#c3f584"][Math.floor(Math.random()*4)]
+}));
+(function draw(){
+  ctx.clearRect(0,0,W,H);
+  conf.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.y>H)p.y=-20;
+    ctx.fillStyle=p.c;
+    ctx.fillRect(p.x,p.y,p.s,p.s*.6);
+  });
+  requestAnimationFrame(draw);
+})();
+
+/* MUSIC */
+bgMusic.play();
+document.addEventListener("click",()=>bgMusic.muted=false,{once:true});
+toggleMusic.onclick=()=>bgMusic.paused?bgMusic.play():bgMusic.pause();
+
+/* APAGAR VELAS */
+let blown=false;
+blowBtn.onclick=()=>{
+  if(blown)return;blown=true;
+  document.querySelectorAll(".flame").forEach(f=>f.style.opacity=0);
+  document.querySelectorAll(".smoke").forEach(sm=>{
+    for(let i=0;i<6;i++){
+      const p=document.createElement("div");
+      p.className="p";sm.appendChild(p);
+      p.animate([{opacity:0},{opacity:.8,transform:"translateY(-80px)"},{opacity:0}],
+        {duration:1400,delay:i*120});
+    }
+  });
+  message.classList.remove("hidden");
+};
+
+/* NAV */
+openGame.onclick=()=>{main.classList.add("hidden");game.classList.remove("hidden")}
+back.onclick=()=>{game.classList.add("hidden");main.classList.remove("hidden")}
+
+/* PIÑATA */
+let hits=0;
+pinata.onclick=()=>{
+  hits++;pinata.style.transform=`rotate(${(Math.random()-.5)*15}deg)`;
+  if(hits>=6){pinata.style.display="none";spawnGifts()}
+};
+function spawnGifts(){
+  const actions=[
+    ()=>window.open("https://youtu.be/2ZACWIPuTDE","_blank"),
+    ()=>window.open("https://open.spotify.com/track/1mea3bSkSGXuIRvnydlB5b","_blank"),
+    ()=>dinoModal.classList.remove("hidden"),
+    ()=>cineModal.classList.remove("hidden"),
+    ()=>showRandom()
+  ];
+  ["🎁","🎵","🦖","🎬","🎲"].forEach((i,idx)=>{
+    const g=document.createElement("div");
+    g.className="gift";g.textContent=i;g.onclick=actions[idx];
+    gifts.appendChild(g);
+    setTimeout(()=>{g.style.opacity=1;g.style.transform="translateY(0)"},idx*180);
+  });
+}
+function showRandom(){
+  const opts = [
+    // GIFS
+    `
+    <img src="https://media.giphy.com/media/3oriO0OEd9QIDdllqo/giphy.gif">
+    <p>Sonríe </p>
+    `,
+    `
+    <img src="https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif">
+    <p>Esto también es para ti 😄</p>
+    `,
+    `
+    <img src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExZHd3bmM3czY4cTZ2eGFsNGh0ejAzeTN5dGpjdTN2aG8xZDF1MHB2ZiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/naNXT1KRfswFy/giphy.gif">
+    <p>Un abrazo virtual 🫂</p>
+    `,
+
+    // FRASES
+    `
+    <p style="font-size:20px;line-height:1.5">
+      “La amistad no se trata de hablar todos los días,<br/>
+      sino de saber que estás.”
+    </p>
+    `,
+    `
+    <p style="font-size:20px">
+      Eres más importante de lo que imaginas ✨
+    </p>
+    `,
+    `      
+    <img src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExNnBnbzJ4NWJwbGFlOHRhcmpzeXd2aG1yMWNxcDcycHhubDN6ajNrMyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/dcjXtLmMMw5gc/giphy.gif">
+
+    <p style="font-size:20px">
+      Gracias por existir
+    </p>
+    `,
+
+    // MINI MOMENTO CINE
+    `
+    <p style="font-size:22px;line-height:1.6">
+      Algunas personas llegan sin hacer ruido<br/>
+      y se quedan para siempre.
+    </p>
+    `,
+
+    // DINO SORPRESA
+    `
+    <p style="font-size:22px"> Patito bonus desbloqueado</p>
+    <img src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExdG5sdWY3c3Z5N25peTd5bnR0aDRmamo3aDNmMGg3MHUxc3llc3R0YiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/GB8RGxfzD5iU0/giphy.gif">
+    <p>
+      con esta sorpresa…<br/>
+      desbloqueaste un patito 
+    </p>
+    `,
+
+    // MOTIVADOR
+    `
+    <p style="font-size:20px">
+      No te rindas.<br/>
+      Hay personas que creen en ti.
+    </p>
+    `
+  ];
+
+  const choice = opts[Math.floor(Math.random() * opts.length)];
+
+  randomContent.innerHTML = `
+    ${choice}
+    <br>
+    <button onclick="randomModal.classList.add('hidden')">
+      Cerrar
+    </button>
+  `;
+
+  randomModal.classList.remove("hidden");
+}
+
+</script>
+
+</body>
+</html>
